@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Clean Laundry - Prototype</title>
+<style>
+  :root{
+    --primary:#2D7DD2;
+    --primary-dark:#1F5C9E;
+    --bg:#F4F7FB;
+    --card:#FFFFFF;
+    --text:#1C2331;
+    --muted:#6B7686;
+    --line:#E3E8EF;
+    --green:#2E9E5B;
+    --red:#D9534F;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background:#dfe5ec;
+    display:flex;
+    flex-wrap:wrap;
+    gap:30px;
+    justify-content:center;
+    padding:40px 20px;
+  }
+  .switcher{
+    width:100%;
+    text-align:center;
+    margin-bottom:10px;
+  }
+  .switcher h1{font-size:20px; color:var(--text); margin-bottom:6px;}
+  .switcher p{color:var(--muted); font-size:13px;}
+  .switcher button{
+    margin-top:14px;
+    padding:8px 18px;
+    border-radius:20px;
+    border:1px solid var(--primary);
+    background:#fff;
+    color:var(--primary);
+    font-size:13px;
+    cursor:pointer;
+    margin-right:8px;
+  }
+  .switcher button.active{
+    background:var(--primary);
+    color:#fff;
+  }
+
+  .phone{
+    width:340px;
+    height:680px;
+    background:var(--card);
+    border-radius:34px;
+    border:8px solid #111;
+    overflow:hidden;
+    position:relative;
+    box-shadow:0 20px 40px rgba(0,0,0,.25);
+    display:none;
+  }
+  .phone.visible{display:block;}
+
+  .statusbar{
+    height:26px;
+    background:#111;
+    color:#fff;
+    font-size:11px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 16px;
+  }
+
+  .screen{
+    display:none;
+    height:calc(100% - 26px);
+    overflow-y:auto;
+    flex-direction:column;
+  }
+  .screen.active{display:flex;}
+
+  /* Top App Bar */
+  .topbar{
+    background:var(--primary);
+    color:#fff;
+    padding:16px 18px;
+    font-size:17px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .topbar .back{
+    cursor:pointer;
+    font-size:18px;
+  }
+
+  .content{
+    padding:18px;
+    flex:1;
+  }
+
+  .field{
+    margin-bottom:12px;
+  }
+  .field label{
+    font-size:12px;
+    color:var(--muted);
+    display:block;
+    margin-bottom:4px;
+  }
+  .field input, .field select{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    font-size:14px;
+    background:#fafbfc;
+  }
+
+  .btn{
+    display:block;
+    width:100%;
+    text-align:center;
+    background:var(--primary);
+    color:#fff;
+    border:none;
+    padding:12px;
+    border-radius:8px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    margin-top:8px;
+  }
+  .btn:hover{background:var(--primary-dark);}
+  .btn.outline{
+    background:#fff;
+    color:var(--primary);
+    border:1px solid var(--primary);
+  }
+  .btn.google{
+    background:#fff;
+    color:var(--text);
+    border:1px solid var(--line);
+  }
+
+  .link{
+    text-align:center;
+    font-size:12.5px;
+    color:var(--muted);
+    margin-top:14px;
+  }
+  .link span{
+    color:var(--primary);
+    cursor:pointer;
+    font-weight:600;
+  }
+
+  .auth-center{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    padding:30px;
+    text-align:center;
+  }
+  .auth-center .logo{
+    font-size:26px;
+    font-weight:700;
+    color:var(--primary);
+    margin-bottom:6px;
+  }
+  .auth-center .tagline{
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:30px;
+  }
+
+  /* card / list items */
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:12px 14px;
+    margin-bottom:10px;
+  }
+  .card .row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .badge{
+    font-size:10.5px;
+    padding:3px 8px;
+    border-radius:12px;
+    font-weight:600;
+  }
+  .badge.lunas{background:#E4F6EA; color:var(--green);}
+  .badge.belum{background:#FCE9E8; color:var(--red);}
+  .badge.process{background:#E8F0FC; color:var(--primary);}
+
+  .price{
+    font-weight:700;
+    font-size:15px;
+    color:var(--text);
+  }
+
+  .section-title{
+    font-size:13px;
+    font-weight:700;
+    color:var(--text);
+    margin:14px 0 8px;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+  }
+
+  .promo-banner{
+    background:linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color:#fff;
+    border-radius:12px;
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .promo-banner .t1{font-size:14px; font-weight:700;}
+  .promo-banner .t2{font-size:12px; opacity:.85; margin-top:4px;}
+
+  .grid3{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin:8px 0;
+  }
+  .pill{
+    text-align:center;
+    padding:10px 4px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    font-size:12.5px;
+    cursor:pointer;
+    background:#fafbfc;
+  }
+  .pill.selected{
+    background:var(--primary);
+    color:#fff;
+    border-color:var(--primary);
+  }
+
+  /* bottom nav */
+  .bottomnav{
+    display:flex;
+    border-top:1px solid var(--line);
+    background:#fff;
+  }
+  .bottomnav .item{
+    flex:1;
+    text-align:center;
+    padding:10px 2px 12px;
+    font-size:10.5px;
+    color:var(--muted);
+    cursor:pointer;
+  }
+  .bottomnav .item .ic{
+    font-size:18px;
+    display:block;
+    margin-bottom:2px;
+  }
+  .bottomnav .item.active{
+    color:var(--primary);
+    font-weight:700;
+  }
+
+  .profile-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:18px;
+    border-bottom:1px solid var(--line);
+  }
+  .avatar{
+    width:54px;height:54px;border-radius:50%;
+    background:var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px; color:var(--muted);
+  }
+  .menu-list .menu-item{
+    padding:13px 18px;
+    border-bottom:1px solid var(--line);
+    font-size:13.5px;
+    display:flex;
+    justify-content:space-between;
+    cursor:pointer;
+  }
+  .menu-item .arrow{color:var(--muted);}
+
+  .warning-box{
+    background:#FFF6E5;
+    border:1px solid #F2D38A;
+    color:#8a6300;
+    font-size:11.5px;
+    padding:8px 10px;
+    border-radius:8px;
+    margin:8px 0;
+  }
+
+  .hint{
+    font-size:10.5px;
+    color:var(--muted);
+    margin-top:6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="switcher">
+  <h1>Clean Laundry — Prototype IMK</h1>
+  <p>Klik tombol/menu di dalam tampilan HP untuk berpindah halaman</p>
+  <button id="btn-buyer" class="active" onclick="switchApp('buyer')">App Buyer</button>
+  <button id="btn-seller" onclick="switchApp('seller')">App Seller</button>
+</div>
+
+<!-- ================= BUYER APP ================= -->
+<div class="phone visible" id="phone-buyer">
+  <div class="statusbar"><span>13:01</span><span>● ● ● 100%</span></div>
+
+  <!-- Signup Buyer -->
+  <div class="screen active" id="b-signup">
+    <div class="auth-center">
+      <div class="logo">clean laundry</div>
+      <div class="tagline">Laundry kapan saja, di mana saja</div>
+      <button class="btn google" onclick="go('b-signup-form')">Sign up dengan Google</button>
+      <button class="btn outline" onclick="go('b-signup-form')" style="margin-top:10px;">Sign up dengan Email</button>
+      <div class="link">Sudah punya akun? <span onclick="go('b-login')">Login</span></div>
+    </div>
+  </div>
+
+  <!-- Signup form Buyer -->
+  <div class="screen" id="b-signup-form">
+    <div class="topbar"><span class="back" onclick="go('b-signup')">←</span> Sign Up</div>
+    <div class="content">
+      <div class="field"><label>Nama</label><input placeholder="Nama lengkap"></div>
+      <div class="field"><label>Email</label><input placeholder="email@contoh.com"></div>
+      <div class="field"><label>No. Telp</label><input placeholder="08xxxxxxxxxx"></div>
+      <div class="field"><label>Password</label><input type="password"></div>
+      <div class="field"><label>Alamat</label><input placeholder="Alamat lengkap"></div>
+      <button class="btn" onclick="go('b-home')">Confirm</button>
+    </div>
+  </div>
+
+  <!-- Login Buyer -->
+  <div class="screen" id="b-login">
+    <div class="topbar"><span class="back" onclick="go('b-signup')">←</span> Login</div>
+    <div class="content">
+      <div class="field"><label>Email</label><input placeholder="email@contoh.com"></div>
+      <div class="field"><label>Password</label><input type="password"></div>
+      <button class="btn" onclick="go('b-home')">Confirm</button>
+
+      <div style="display:flex; align-items:center; gap:8px; margin:18px 0;">
+        <div style="flex:1; height:1px; background:var(--line);"></div>
+        <span style="font-size:11px; color:var(--muted);">atau</span>
+        <div style="flex:1; height:1px; background:var(--line);"></div>
+      </div>
+
+      <button class="btn outline" onclick="go('b-home')" style="display:flex; align-items:center; justify-content:center; gap:8px;">
+        <span style="font-size:18px;">🆔</span> Login dengan Biometric
+      </button>
+
+      <div class="link">Belum punya akun? <span onclick="go('b-signup')">Sign up</span></div>
+    </div>
+  </div>
+
+  <!-- Home Buyer -->
+  <div class="screen" id="b-home">
+    <div class="topbar">clean laundry</div>
+    <div class="content">
+      <div class="promo-banner">
+        <div class="t1">Promo Laundry & Price List</div>
+        <div class="t2">Diskon 20% untuk paket Same Day, bulan ini</div>
+      </div>
+      <button class="btn" onclick="go('b-pesan')">+ Pesan Laundry</button>
+
+      <div class="section-title">On Process</div>
+      <div class="card" onclick="go('b-onprocess')">
+        <div class="row"><span>ID: xxxxxxxxxxx</span><span class="badge lunas">Lunas</span></div>
+        <div class="row" style="margin-top:6px;"><span class="price">Rp.xx.xxx</span><span style="font-size:11.5px;color:var(--muted);">Dalam perjalanan</span></div>
+      </div>
+    </div>
+    <div class="bottomnav">
+      <div class="item active" onclick="go('b-home')"><span class="ic">🏠</span>Home</div>
+      <div class="item" onclick="go('b-pesan')"><span class="ic">🧺</span>Pesan</div>
+      <div class="item" onclick="go('b-onprocess')"><span class="ic">⏳</span>On Process</div>
+      <div class="item" onclick="go('b-riwayat')"><span class="ic">📋</span>Riwayat</div>
+      <div class="item" onclick="go('b-profil')"><span class="ic">👤</span>Profil</div>
+    </div>
+  </div>
+
+  <!-- Pesan Buyer -->
+  <div class="screen" id="b-pesan">
+    <div class="topbar"><span class="back" onclick="go('b-home')">←</span> Pesan</div>
+    <div class="content">
+      <div class="field"><label>Jadwal Jemput</label><input value="5:45 PM"></div>
+
+      <div class="section-title">Pilih Warna</div>
+      <div class="grid3">
+        <div class="pill selected">Putih</div>
+        <div class="pill">Bebas</div>
+        <div class="pill">-</div>
+      </div>
+
+      <div class="section-title">Pilih Paket</div>
+      <div class="grid3">
+        <div class="pill">Paket 1</div>
+        <div class="pill selected">Paket 2</div>
+        <div class="pill">Paket 3</div>
+      </div>
+
+      <div class="section-title">Waktu Pengerjaan</div>
+      <div class="grid3">
+        <div class="pill selected">Same Day</div>
+        <div class="pill">3 Day</div>
+        <div class="pill">6 Day</div>
+      </div>
+
+      <div class="section-title">Opsi</div>
+      <div class="grid3" style="grid-template-columns:1fr 1fr;">
+        <div class="pill selected">Antar & Jemput</div>
+        <div class="pill">Cuci di Tempat</div>
+      </div>
+
+      <button class="btn" onclick="go('b-estimasi')">Lihat Estimasi Harga</button>
+    </div>
+  </div>
+
+  <!-- Estimasi harga -->
+  <div class="screen" id="b-estimasi">
+    <div class="topbar"><span class="back" onclick="go('b-pesan')">←</span> Estimasi Harga</div>
+    <div class="content">
+      <div class="warning-box">Tolong di cek kembali pesanan anda!</div>
+      <div class="card">
+        <div class="row"><span>Paket 2 - Same Day</span><span class="price">Rp.xx.xxx</span></div>
+      </div>
+      <div class="section-title">Metode Pembayaran</div>
+      <div class="grid3" style="grid-template-columns:1fr 1fr;">
+        <div class="pill selected">Cash</div>
+        <div class="pill">QRIS / Dana</div>
+      </div>
+      <button class="btn" onclick="go('b-onprocess')">Bayar</button>
+    </div>
+  </div>
+
+  <!-- On Process Buyer -->
+  <div class="screen" id="b-onprocess">
+    <div class="topbar">On Process</div>
+    <div class="content">
+      <div class="card">
+        <div class="row"><span class="badge lunas">Lunas</span><span class="price">Rp.xx.xxx</span></div>
+        <div class="hint">Dalam perjalanan</div>
+      </div>
+      <div class="card">
+        <div class="row"><span class="badge belum">Belum Lunas</span><span class="price">Rp.xx.xxx</span></div>
+        <div class="hint">-</div>
+      </div>
+      <div class="card">
+        <div class="row"><span class="badge lunas">Lunas</span><span class="price">Rp.xx.xxx</span></div>
+        <div class="hint">Ditimbang</div>
+      </div>
+    </div>
+    <div class="bottomnav">
+      <div class="item" onclick="go('b-home')"><span class="ic">🏠</span>Home</div>
+      <div class="item" onclick="go('b-pesan')"><span class="ic">🧺</span>Pesan</div>
+      <div class="item active" onclick="go('b-onprocess')"><span class="ic">⏳</span>On Process</div>
+      <div class="item" onclick="go('b-riwayat')"><span class="ic">📋</span>Riwayat</div>
+      <div class="item" onclick="go('b-profil')"><span class="ic">👤</span>Profil</div>
+    </div>
+  </div>
+
+  <!-- Riwayat Buyer -->
+  <div class="screen" id="b-riwayat">
+    <div class="topbar">Riwayat</div>
+    <div class="content">
+      <div class="card"><div class="row"><span class="badge lunas">Lunas</span><span class="price">Rp.xx.xxx</span></div><div class="hint">4 Juni 2025</div></div>
+      <div class="card"><div class="row"><span class="badge lunas">Lunas</span><span class="price">Rp.xx.xxx</span></div><div class="hint">10 Juni 2025</div></div>
+      <div class="card"><div class="row"><span class="badge lunas">Lunas</span><span class="price">Rp.xx.xxx</span></div><div class="hint">27 Juni 2025</div></div>
+      <div class="card"><div class="row"><span class="badge lunas">Lunas</span><span class="price">Rp.xx.xxx</span></div><div class="hint">1 Juli 2025</div></div>
+    </div>
+    <div class="bottomnav">
+      <div class="item" onclick="go('b-home')"><span class="ic">🏠</span>Home</div>
+      <div class="item" onclick="go('b-pesan')"><span class="ic">🧺</span>Pesan</div>
+      <div class="item" onclick="go('b-onprocess')"><span class="ic">⏳</span>On Process</div>
+      <div class="item active" onclick="go('b-riwayat')"><span class="ic">📋</span>Riwayat</div>
+      <div class="item" onclick="go('b-profil')"><span class="ic">👤</span>Profil</div>
+    </div>
+  </div>
+
+  <!-- Profil Buyer -->
+  <div class="screen" id="b-profil">
+    <div class="topbar">Profil</div>
+    <div class="profile-head">
+      <div class="avatar">👤</div>
+      <div>
+        <div style="font-weight:700;">Nama</div>
+        <div style="font-size:12px;color:var(--muted);">08xxxxxxxxxx</div>
+      </div>
+    </div>
+    <div class="menu-list">
+      <div class="section-title" style="padding-left:18px;">General</div>
+      <div class="menu-item">Setting <span class="arrow">›</span></div>
+      <div class="menu-item">Setting Akun <span class="arrow">›</span></div>
+      <div class="menu-item">Bahasa <span class="arrow">›</span></div>
+      <div class="section-title" style="padding-left:18px;">Support</div>
+      <div class="menu-item">Help Centre <span class="arrow">›</span></div>
+      <div class="menu-item">Feedback <span class="arrow">›</span></div>
+      <div class="menu-item">Report <span class="arrow">›</span></div>
+    </div>
+    <div class="bottomnav">
+      <div class="item" onclick="go('b-home')"><span class="ic">🏠</span>Home</div>
+      <div class="item" onclick="go('b-pesan')"><span class="ic">🧺</span>Pesan</div>
+      <div class="item" onclick="go('b-onprocess')"><span class="ic">⏳</span>On Process</div>
+      <div class="item" onclick="go('b-riwayat')"><span class="ic">📋</span>Riwayat</div>
+      <div class="item active" onclick="go('b-profil')"><span class="ic">👤</span>Profil</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================= SELLER APP ================= -->
+<div class="phone" id="phone-seller">
+  <div class="statusbar"><span>13:01</span><span>● ● ● 100%</span></div>
+
+  <!-- Signup Seller -->
+  <div class="screen active" id="s-signup">
+    <div class="auth-center">
+      <div class="logo">clean laundry</div>
+      <div class="tagline">seller</div>
+      <button class="btn google" onclick="go('s-signup-form')">Sign up dengan Google</button>
+      <button class="btn outline" onclick="go('s-signup-form')" style="margin-top:10px;">Sign up dengan Email</button>
+      <div class="link">Sudah punya akun? <span onclick="go('s-login')">Login</span></div>
+    </div>
+  </div>
+
+  <!-- Signup form Seller -->
+  <div class="screen" id="s-signup-form">
+    <div class="topbar"><span class="back" onclick="go('s-signup')">←</span> Sign Up Seller</div>
+    <div class="content">
+      <div class="field"><label>Nama</label><input placeholder="Nama lengkap"></div>
+      <div class="field"><label>Email</label><input placeholder="email@contoh.com"></div>
+      <div class="field"><label>No. Telp</label><input placeholder="08xxxxxxxxxx"></div>
+      <div class="field"><label>Password</label><input type="password"></div>
+      <div class="field"><label>Alamat Cabang</label><input placeholder="Alamat gerai"></div>
+      <button class="btn" onclick="go('s-home')">Confirm</button>
+    </div>
+  </div>
+
+  <!-- Login Seller -->
+  <div class="screen" id="s-login">
+    <div class="topbar"><span class="back" onclick="go('s-signup')">←</span> Login</div>
+    <div class="content">
+      <div class="field"><label>Email</label><input placeholder="email@contoh.com"></div>
+      <div class="field"><label>Password</label><input type="password"></div>
+      <button class="btn" onclick="go('s-home')">Confirm</button>
+
+      <div style="display:flex; align-items:center; gap:8px; margin:18px 0;">
+        <div style="flex:1; height:1px; background:var(--line);"></div>
+        <span style="font-size:11px; color:var(--muted);">atau</span>
+        <div style="flex:1; height:1px; background:var(--line);"></div>
+      </div>
+
+      <button class="btn outline" onclick="go('s-home')" style="display:flex; align-items:center; justify-content:center; gap:8px;">
+        <span style="font-size:18px;">🆔</span> Login dengan Biometric
+      </button>
+
+      <div class="link">Belum punya akun? <span onclick="go('s-signup')">Sign up</span></div>
+    </div>
+  </div>
+
+  <!-- Home Seller -->
+  <div class="screen" id="s-home">
+    <div class="topbar">clean laundry</div>
+    <div class="content">
+      <div class="promo-banner">
+        <div class="t1">Penghasilan Bisnis</div>
+        <div class="t2">Total: Rp.xxxxxxxxxx</div>
+      </div>
+      <div class="card">
+        <div class="row"><span>Pemasukan</span><span class="price" style="color:var(--green);">Rp.xxxxxxxxx</span></div>
+        <div class="row" style="margin-top:6px;"><span>Pengeluaran</span><span class="price" style="color:var(--red);">Rp.xxxxxxxxx</span></div>
+      </div>
+
+      <div class="section-title">Pesanan Masuk</div>
+      <div class="card" onclick="go('s-onprocess')"><div class="row"><span>Pesanan ke 1</span><span class="badge process">On Process</span></div><div class="hint">ID: xxxxxxxxxxx</div></div>
+      <div class="card" onclick="go('s-onprocess')"><div class="row"><span>Pesanan ke 2</span><span class="badge process">On Process</span></div><div class="hint">ID: xxxxxxxxxxx</div></div>
+    </div>
+    <div class="bottomnav">
+      <div class="item active" onclick="go('s-home')"><span class="ic">🏠</span>Home</div>
+      <div class="item" onclick="go('s-pesanan')"><span class="ic">📦</span>Pesanan</div>
+      <div class="item" onclick="go('s-onprocess')"><span class="ic">⏳</span>On Process</div>
+      <div class="item" onclick="go('s-riwayat')"><span class="ic">📋</span>Riwayat</div>
+      <div class="item" onclick="go('s-help')"><span class="ic">❓</span>Help</div>
+    </div>
+  </div>
+
+  <!-- Pesanan Masuk Seller (reservasi) -->
+  <div class="screen" id="s-pesanan">
+    <div class="topbar"><span class="back" onclick="go('s-home')">←</span> Reservasi Mesin</div>
+    <div class="content">
+      <div class="field"><label>Tempat & Waktu</label><input value="5:45 PM"></div>
+      <div class="section-title">Pilih Mesin Cuci</div>
+      <div class="grid3">
+        <div class="pill selected">C-111</div>
+        <div class="pill">C-112</div>
+        <div class="pill">C-113</div>
+      </div>
+      <div class="section-title">Pilih Paket</div>
+      <div class="grid3" style="grid-template-columns:1fr;">
+        <div class="pill selected">Paket 3</div>
+      </div>
+      <div class="warning-box">Warning: Jika memilih cuci di tempat, pilih paket 3</div>
+      <button class="btn" onclick="go('s-onprocess')">Konfirmasi</button>
+    </div>
+  </div>
+
+  <!-- On Process Seller -->
+  <div class="screen" id="s-onprocess">
+    <div class="topbar">On Process</div>
+    <div class="content">
+      <div class="card">
+        <div class="row"><span class="badge belum">Belum Lunas</span><span class="price">Rp.xx.xxx</span></div>
+        <div class="hint">ID: xxxxxxxxxxx — JL.XXXXXXX Nama</div>
+        <div class="hint">Diproses di gerai xxxxxx</div>
+      </div>
+      <div class="card">
+        <div class="row"><span class="badge lunas">Lunas</span><span class="price">Rp.xx.xxx</span></div>
+        <div class="hint">ID: xxxxxxxxxxx — JL.XXXXXXX Nama</div>
+        <div class="hint">Diproses di gerai xxxxxx</div>
+      </div>
+    </div>
+    <div class="bottomnav">
+      <div class="item" onclick="go('s-home')"><span class="ic">🏠</span>Home</div>
+      <div class="item" onclick="go('s-pesanan')"><span class="ic">📦</span>Pesanan</div>
+      <div class="item active" onclick="go('s-onprocess')"><span class="ic">⏳</span>On Process</div>
+      <div class="item" onclick="go('s-riwayat')"><span class="ic">📋</span>Riwayat</div>
+      <div class="item" onclick="go('s-help')"><span class="ic">❓</span>Help</div>
+    </div>
+  </div>
+
+  <!-- Riwayat Seller -->
+  <div class="screen" id="s-riwayat">
+    <div class="topbar">Riwayat</div>
+    <div class="content">
+      <div class="card"><div class="row"><span class="badge lunas">Lunas</span><span class="price">Rp.xx.xxx</span></div><div class="hint">4 Juni 2025</div></div>
+      <div class="card"><div class="row"><span class="badge lunas">Lunas</span><span class="price">Rp.xx.xxx</span></div><div class="hint">10 Juni 2025</div></div>
+      <div class="card"><div class="row"><span class="badge lunas">Lunas</span><span class="price">Rp.xx.xxx</span></div><div class="hint">27 Juni 2025</div></div>
+      <div class="card"><div class="row"><span class="badge lunas">Lunas</span><span class="price">Rp.xx.xxx</span></div><div class="hint">1 Juli 2025</div></div>
+    </div>
+    <div class="bottomnav">
+      <div class="item" onclick="go('s-home')"><span class="ic">🏠</span>Home</div>
+      <div class="item" onclick="go('s-pesanan')"><span class="ic">📦</span>Pesanan</div>
+      <div class="item" onclick="go('s-onprocess')"><span class="ic">⏳</span>On Process</div>
+      <div class="item active" onclick="go('s-riwayat')"><span class="ic">📋</span>Riwayat</div>
+      <div class="item" onclick="go('s-help')"><span class="ic">❓</span>Help</div>
+    </div>
+  </div>
+
+  <!-- Profil/Help Seller -->
+  <div class="screen" id="s-help">
+    <div class="topbar">Profil</div>
+    <div class="profile-head">
+      <div class="avatar">👤</div>
+      <div>
+        <div style="font-weight:700;">Nama</div>
+        <div style="font-size:12px;color:var(--muted);">08xxxxxxxxxx</div>
+      </div>
+    </div>
+    <div class="menu-list">
+      <div class="section-title" style="padding-left:18px;">General</div>
+      <div class="menu-item">Setting <span class="arrow">›</span></div>
+      <div class="menu-item">Setting Akun <span class="arrow">›</span></div>
+      <div class="menu-item">Bahasa <span class="arrow">›</span></div>
+      <div class="section-title" style="padding-left:18px;">Support</div>
+      <div class="menu-item">Help Centre <span class="arrow">›</span></div>
+      <div class="menu-item">Feedback <span class="arrow">›</span></div>
+      <div class="menu-item">Report <span class="arrow">›</span></div>
+    </div>
+    <div class="bottomnav">
+      <div class="item" onclick="go('s-home')"><span class="ic">🏠</span>Home</div>
+      <div class="item" onclick="go('s-pesanan')"><span class="ic">📦</span>Pesanan</div>
+      <div class="item" onclick="go('s-onprocess')"><span class="ic">⏳</span>On Process</div>
+      <div class="item" onclick="go('s-riwayat')"><span class="ic">📋</span>Riwayat</div>
+      <div class="item active" onclick="go('s-help')"><span class="ic">❓</span>Help</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function go(id){
+  const phone = document.getElementById(id.startsWith('b-') ? 'phone-buyer' : 'phone-seller');
+  phone.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function switchApp(type){
+  document.getElementById('phone-buyer').classList.toggle('visible', type==='buyer');
+  document.getElementById('phone-seller').classList.toggle('visible', type==='seller');
+  document.getElementById('btn-buyer').classList.toggle('active', type==='buyer');
+  document.getElementById('btn-seller').classList.toggle('active', type==='seller');
+}
+</script>
+
+</body>
+</html>
